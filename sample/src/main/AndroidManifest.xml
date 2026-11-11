@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <application
+        android:allowBackup="false"
+        android:label="@string/app_name"
+        android:supportsRtl="true">
+
+        <activity android:name=".MainActivity" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!--
+          This block is the whole integration: a service, the action, and the schema version.
+          android:exported="true" lets any app ask. To accept only PlugAhead, either keep it
+          exported and check the caller, or protect it with a permission you control.
+        -->
+        <service
+            android:name=".SampleStatusService"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.plugahead.action.STATUS_PROVIDER" />
+            </intent-filter>
+            <meta-data android:name="schemaVersion" android:value="1" />
+        </service>
+    </application>
+</manifest>
