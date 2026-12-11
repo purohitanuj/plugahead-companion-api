@@ -1,5 +1,7 @@
 package com.plugahead.companion.sample;
 
+import com.plugahead.companion.NearbyQuery;
+import com.plugahead.companion.NearbyReply;
 import com.plugahead.companion.Query;
 import com.plugahead.companion.Station;
 import com.plugahead.companion.StationReply;
@@ -42,5 +44,11 @@ public final class SampleStatusService extends StatusProviderService {
 
         // 4. Still ambiguous: say so. Never guess, never report the wrong station.
         return StationReply.ambiguous(matches);
+    }
+
+    /** Nearby message: the sample simply filters its own invented coordinate table. */
+    @Override
+    protected NearbyReply nearby(NearbyQuery query) {
+        return NearbyReply.stations(SampleStations.nearby(query.lat, query.lon, query.radiusKm, query.limit));
     }
 }

@@ -41,6 +41,10 @@ public final class Connector {
         UNKNOWN
     }
 
+    /** Stable provider id for this connector, when your app has one. */
+    public final String id;
+    /** Driver-facing label, for example "Charger A · Port 1". */
+    public final String name;
     /** Port label as the driver sees it, for example "1" or "A". */
     public final String port;
     /** Optional charger or unit grouping, for stations with several physical chargers. */
@@ -51,10 +55,21 @@ public final class Connector {
     public final Status status;
 
     public Connector(String port, Type type, double powerKw, Status status) {
-        this(port, "", type, powerKw, status);
+        this("", "", port, "", type, powerKw, status);
     }
 
     public Connector(String port, String charger, Type type, double powerKw, Status status) {
+        this("", "", port, charger, type, powerKw, status);
+    }
+
+    /** The id-and-name form used by the connectors message. Same arity as the port constructor, hence a factory. */
+    public static Connector identified(String id, String name, Type type, double powerKw, Status status) {
+        return new Connector(id, name, "", "", type, powerKw, status);
+    }
+
+    private Connector(String id, String name, String port, String charger, Type type, double powerKw, Status status) {
+        this.id = id == null ? "" : id.trim();
+        this.name = name == null ? "" : name.trim();
         this.port = port == null ? "" : port.trim();
         this.charger = charger == null ? "" : charger.trim();
         this.type = type;
@@ -86,6 +101,8 @@ public final class Connector {
     }
 
     JSONObject toJson() throws ContractException {
+        if (id.length() > Contract.MAX_CONNECTOR_ID) throw new ContractException("Connector id is too long");
+        if (name.length() > Contract.MAX_CONNECTOR_NAME) throw new ContractException("Connector name is too long");
         if (port.length() > Contract.MAX_PORT) throw new ContractException("Connector port is too long");
         if (charger.length() > Contract.MAX_CHARGER) throw new ContractException("Connector charger is too long");
         if (Double.isNaN(powerKw) || Double.isInfinite(powerKw)) throw new ContractException("Connector power is not a number");
@@ -93,6 +110,8 @@ public final class Connector {
             JSONObject out = new JSONObject()
                     .put("type", type.wireName)
                     .put("status", status.name());
+            if (!id.isEmpty()) out.put("id", id);
+            if (!name.isEmpty()) out.put("name", name);
             if (!port.isEmpty()) out.put("port", port);
             if (!charger.isEmpty()) out.put("charger", charger);
             if (powerKw > 0) out.put("powerKw", powerKw);

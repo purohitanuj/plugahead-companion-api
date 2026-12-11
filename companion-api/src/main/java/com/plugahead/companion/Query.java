@@ -54,6 +54,11 @@ public final class Query {
         return !stationId.isEmpty();
     }
 
+    /** A query for one known id, used by the connectors message. */
+    public static Query byStationId(String stationId) {
+        return new Query(stationId == null ? "" : stationId.trim(), "", "");
+    }
+
     private static String trim(String value) {
         return value == null ? "" : value.trim();
     }

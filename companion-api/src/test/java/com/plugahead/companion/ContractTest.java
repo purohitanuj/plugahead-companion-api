@@ -199,6 +199,69 @@ public class ContractTest {
         assertTrue(json.toString().getBytes("UTF-8").length < Contract.MAX_RESPONSE_BYTES);
     }
 
+    @Test
+    public void nearbyQueryParses() throws Exception {
+        NearbyQuery query = NearbyQuery.parse("{\"schemaVersion\":1,\"query\":{"
+                + "\"lat\":12.9,\"lon\":77.5,\"radiusKm\":5,\"limit\":10}}");
+        assertEquals(12.9, query.lat, 0.000001);
+        assertEquals(77.5, query.lon, 0.000001);
+        assertEquals(5.0, query.radiusKm, 0.000001);
+        assertEquals(10, query.limit);
+    }
+
+    @Test
+    public void nearbyQueryDefaultsLimit() throws Exception {
+        NearbyQuery query = NearbyQuery.parse("{\"schemaVersion\":1,\"query\":{\"lat\":0,\"lon\":0,\"radiusKm\":1}}");
+        assertEquals(Contract.DEFAULT_STATIONS, query.limit);
+    }
+
+    @Test
+    public void nearbyQueryRejectsBadInput() {
+        expect("lat and lon", () -> NearbyQuery.parse("{\"schemaVersion\":1,\"query\":{\"radiusKm\":5}}"));
+        expect("lat is out of range", () -> NearbyQuery.parse("{\"schemaVersion\":1,\"query\":{\"lat\":91,\"lon\":0,\"radiusKm\":5}}"));
+        expect("radiusKm must be between", () -> NearbyQuery.parse("{\"schemaVersion\":1,\"query\":{\"lat\":0,\"lon\":0,\"radiusKm\":500}}"));
+        expect("limit must be between", () -> NearbyQuery.parse("{\"schemaVersion\":1,\"query\":{\"lat\":0,\"lon\":0,\"radiusKm\":5,\"limit\":0}}"));
+    }
+
+    @Test
+    public void nearbyReplyShape() throws Exception {
+        JSONObject json = NearbyReply.stations(Arrays.asList(
+                new StationRef("10033", "Highway Courtyard Hub", 12.9, 77.5, 120),
+                new StationRef("10077", "Sample Highway Hub", 12.95, 77.55, 900))).toJson();
+        assertEquals(1, json.getInt("schemaVersion"));
+        assertEquals("complete", json.getString("coverage"));
+        assertEquals(2, json.getJSONArray("stations").length());
+        JSONObject first = json.getJSONArray("stations").getJSONObject(0);
+        assertEquals("10033", first.getString("id"));
+        assertEquals(120.0, first.getDouble("distanceM"), 0.001);
+    }
+
+    @Test
+    public void nearbyPartialAndEmptyAreValid() throws Exception {
+        JSONObject partial = NearbyReply.stations(new ArrayList<StationRef>(), false).toJson();
+        assertEquals("partial", partial.getString("coverage"));
+        assertEquals(0, partial.getJSONArray("stations").length());
+    }
+
+    @Test
+    public void nearbyReplyRejectsBadStation() {
+        expect("Station id is required", () -> NearbyReply.stations(Arrays.asList(
+                new StationRef("", "No id", Double.NaN, Double.NaN, Double.NaN))).toJson());
+    }
+
+    @Test
+    public void connectorsMessageShape() throws Exception {
+        Station detail = new Station("10033", "Highway Courtyard Hub", "", "2026-11-11T09:12:00Z",
+                Arrays.asList(Connector.identified("c-1", "Charger A · Port 1", Connector.Type.CCS2, 60,
+                        Connector.Status.AVAILABLE)));
+        JSONObject json = StationReply.found(detail).toJson();
+        JSONObject first = json.getJSONArray("connectors").getJSONObject(0);
+        assertEquals("c-1", first.getString("id"));
+        assertEquals("Charger A · Port 1", first.getString("name"));
+        assertEquals("CCS2", first.getString("type"));
+        assertEquals("AVAILABLE", first.getString("status"));
+    }
+
     private interface Action {
         void run() throws Exception;
     }

@@ -60,43 +60,75 @@ public abstract class StatusProviderService extends Service {
      */
     protected abstract StationReply lookup(Query query) throws Exception;
 
-    private void dispatch(Message message) {
-        if (message == null || message.what != Contract.MSG_QUERY) return;
-        Bundle data = message.getData();
-        String request = data == null ? null : data.getString(Contract.KEY_REQUEST);
-        Log.i(TAG, "request: " + request);
-
-        StationReply reply;
-        try {
-            reply = lookup(Query.parse(request));
-        } catch (ContractException e) {
-            reply = StationReply.error(e.getMessage());
-        } catch (Exception e) {
-            Log.w(TAG, "lookup failed", e);
-            reply = StationReply.error("Lookup failed");
-        }
-        if (reply == null) reply = StationReply.error("No answer");
-
-        String body;
-        try {
-            JSONObject json = reply.toJson();
-            body = json.toString();
-        } catch (ContractException e) {
-            body = "{\"schemaVersion\":1,\"error\":\"Response could not be built\"}";
-        }
-        if (body.getBytes(StandardCharsets.UTF_8).length > Contract.MAX_RESPONSE_BYTES) {
-            body = "{\"schemaVersion\":1,\"error\":\"Response is too large\"}";
-        }
-        Log.i(TAG, "response: " + body);
-        send(message.replyTo, body);
+    /**
+     * Answer one nearby query: the station references your app knows inside the radius.
+     *
+     * <p>Only called when your manifest declares {@link Contract#CAP_NEARBY}. The default refuses,
+     * so a provider that does not implement it keeps working unchanged.
+     */
+    protected NearbyReply nearby(NearbyQuery query) throws Exception {
+        return NearbyReply.error("Nearby lookup is not supported");
     }
 
-    private void send(Messenger replyTo, String body) {
+    /**
+     * Answer one connector query for a known id.
+     *
+     * <p>Only called when your manifest declares {@link Contract#CAP_CONNECTORS}. The default
+     * delegates to {@link #lookup(Query)}, so a provider that already answers an id needs no extra
+     * code.
+     */
+    protected StationReply connectors(Query query) throws Exception {
+        return lookup(query);
+    }
+
+    private void dispatch(Message message) {
+        if (message == null) return;
+        int what = message.what;
+        if (what != Contract.MSG_QUERY && what != Contract.MSG_NEARBY && what != Contract.MSG_CONNECTORS) return;
+        Bundle data = message.getData();
+        String request = data == null ? null : data.getString(Contract.KEY_REQUEST);
+        Log.i(TAG, "request " + what + ": " + request);
+
+        JSONObject body;
+        try {
+            if (what == Contract.MSG_NEARBY) {
+                body = nearby(NearbyQuery.parse(request)).toJson();
+            } else if (what == Contract.MSG_CONNECTORS) {
+                body = connectors(Query.parse(request)).toJson();
+            } else {
+                body = lookup(Query.parse(request)).toJson();
+            }
+        } catch (ContractException e) {
+            body = errorJson(e.getMessage());
+        } catch (Exception e) {
+            Log.w(TAG, "lookup failed", e);
+            body = errorJson("Lookup failed");
+        }
+        if (body == null) body = errorJson("No answer");
+
+        String text = body.toString();
+        if (text.getBytes(StandardCharsets.UTF_8).length > Contract.MAX_RESPONSE_BYTES) {
+            text = errorJson("Response is too large").toString();
+        }
+        Log.i(TAG, "response " + what + ": " + text);
+        send(message.replyTo, what, text);
+    }
+
+    private static JSONObject errorJson(String message) {
+        JSONObject out = new JSONObject();
+        try {
+            out.put("schemaVersion", Contract.SCHEMA_VERSION);
+            out.put("error", message == null || message.trim().isEmpty() ? "Unavailable" : message.trim());
+        } catch (Exception ignored) { }
+        return out;
+    }
+
+    private void send(Messenger replyTo, int what, String body) {
         if (replyTo == null) {
             Log.w(TAG, "request arrived without a replyTo Messenger");
             return;
         }
-        Message reply = Message.obtain(null, Contract.MSG_QUERY);
+        Message reply = Message.obtain(null, what);
         Bundle out = new Bundle();
         out.putString(Contract.KEY_RESPONSE, body);
         reply.setData(out);

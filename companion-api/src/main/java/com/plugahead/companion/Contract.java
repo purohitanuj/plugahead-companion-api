@@ -20,6 +20,19 @@ public final class Contract {
     /** The one request verb. A provider may ignore anything else. */
     public static final int MSG_QUERY = 1;
 
+    /** Optional: station ids near a coordinate. Declare {@link #CAP_NEARBY} to receive it. */
+    public static final int MSG_NEARBY = 2;
+
+    /** Optional: connectors for one known id, without a name query. Declare {@link #CAP_CONNECTORS}. */
+    public static final int MSG_CONNECTORS = 3;
+
+    /** Manifest meta-data key listing the messages a provider implements, comma separated. */
+    public static final String META_CAPABILITIES = "capabilities";
+
+    public static final String CAP_STATION = "station";
+    public static final String CAP_NEARBY = "nearby";
+    public static final String CAP_CONNECTORS = "connectors";
+
     public static final String KEY_REQUEST = "request";
     public static final String KEY_RESPONSE = "response";
     public static final String KEY_ERROR = "error";
@@ -38,7 +51,13 @@ public final class Contract {
     public static final int MAX_ADDRESS = 300;
     public static final int MAX_PORT = 16;
     public static final int MAX_CHARGER = 80;
+    public static final int MAX_CONNECTOR_ID = 100;
+    public static final int MAX_CONNECTOR_NAME = 80;
     public static final int MAX_ERROR = 200;
+    public static final int MAX_STATIONS = 100;
+    public static final int DEFAULT_STATIONS = 50;
+    public static final double MIN_RADIUS_KM = 0.5;
+    public static final double MAX_RADIUS_KM = 50.0;
 
     /** The application that calls your service. */
     public static final String PLUGAHEAD_PACKAGE = "com.plugahead";

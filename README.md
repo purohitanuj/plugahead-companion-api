@@ -14,6 +14,9 @@ PlugAhead ──bind + one JSON request──► your app
           ◄── one JSON response: station, connectors, statuses ──
 ```
 
+Two optional messages add nearby discovery (`what = 2`) and an id-only connector read (`what = 3`).
+They are declared in `capabilities`; a provider without it is unchanged.
+
 ## Two-minute integration
 
 **1. Add the service to your manifest.** This block is the entire registration.
@@ -24,6 +27,8 @@ PlugAhead ──bind + one JSON request──► your app
         <action android:name="com.plugahead.action.STATUS_PROVIDER" />
     </intent-filter>
     <meta-data android:name="schemaVersion" android:value="1" />
+    <!-- optional; omit for station-only -->
+    <meta-data android:name="capabilities" android:value="station,nearby,connectors" />
 </service>
 ```
 
@@ -54,11 +59,12 @@ Full detail in [docs/CONTRACT.md](docs/CONTRACT.md). The short version:
 | Item | Value |
 |---|---|
 | Action | `com.plugahead.action.STATUS_PROVIDER` |
-| Binding | Bound service over `Messenger`; `Message.what = 1` |
+| Binding | Bound service over `Messenger`; `Message.what` = `1` station, `2` nearby, `3` connectors |
 | Request | `Bundle` key `"request"` holds the JSON; `msg.replyTo` carries the reply `Messenger` |
 | Reply | `Bundle` key `"response"` holds the JSON |
 | Per-call budget | 3000 ms, one attempt, no retries |
-| Limits | 256 KB response, 500 connectors |
+| Limits | 256 KB response, 500 connectors, 100 nearby stations |
+| Capabilities | optional `station,nearby,connectors`; absent means station-only |
 | Statuses | `AVAILABLE`, `CHARGING`, `PREPARING`, `UNAVAILABLE`, `UNKNOWN` |
 | Types | `CCS2`, `CHADEMO`, `GBT`, `TYPE2`, `WALL`, `IEC60309` |
 | Direction | Read-only. No charging, reserving, booking or payment verbs exist. |
@@ -74,7 +80,8 @@ Full detail in [docs/CONTRACT.md](docs/CONTRACT.md). The short version:
 ## Repository layout
 
 ```
-companion-api/   the library: Contract, Query, Connector, Station, StationReply, StatusProviderService
+companion-api/   the library: Contract, Query, NearbyQuery, NearbyReply, StationRef,
+                 Connector, Station, StationReply, StatusProviderService
 sample/          a fake network that answers correctly, with the same code you would write
 docs/CONTRACT.md the wire format, field by field
 ```
@@ -82,7 +89,7 @@ docs/CONTRACT.md the wire format, field by field
 ## Build and test
 
 ```
-./gradlew :companion-api:test        # 22 contract checks, no phone needed
+./gradlew :companion-api:test        # contract checks, no phone needed
 ./gradlew :sample:assembleDebug
 adb install -r sample/build/outputs/apk/debug/sample-debug.apk
 ```

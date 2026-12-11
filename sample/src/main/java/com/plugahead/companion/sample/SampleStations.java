@@ -2,9 +2,12 @@ package com.plugahead.companion.sample;
 
 import com.plugahead.companion.Connector;
 import com.plugahead.companion.Station;
+import com.plugahead.companion.StationRef;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 
@@ -13,6 +16,16 @@ import java.util.Locale;
  * your backend client, a cached snapshot, or your local database.
  */
 final class SampleStations {
+
+    /** Invented coordinates, close enough together to demonstrate a nearby answer. */
+    private static final double[][] COORDS = {
+            {12.9711, 77.5905},   // 10033
+            {12.9750, 77.5940},   // 10077
+            {12.9800, 77.6000},   // 20001
+            {12.9850, 77.6050},   // 20002
+            {12.9600, 77.5800}    // 30001
+    };
+    private static final String[] IDS = {"10033", "10077", "20001", "20002", "30001"};
 
     static List<Station> all() {
         List<Station> stations = new ArrayList<Station>();
@@ -53,6 +66,42 @@ final class SampleStations {
         String wanted = squash(name);
         for (Station station : all()) if (squash(station.name).equals(wanted)) matches.add(station);
         return matches;
+    }
+
+    /** Station references inside the radius, nearest first. */
+    static List<StationRef> nearby(double lat, double lon, double radiusKm, int limit) {
+        List<StationRef> out = new ArrayList<StationRef>();
+        List<Station> stations = all();
+        for (int i = 0; i < stations.size(); i++) {
+            Station station = stations.get(i);
+            double[] point = coords(station.id);
+            if (point == null) continue;
+            double meters = meters(lat, lon, point[0], point[1]);
+            if (meters <= radiusKm * 1000.0) {
+                out.add(new StationRef(station.id, station.name, point[0], point[1], meters));
+            }
+        }
+        Collections.sort(out, new Comparator<StationRef>() {
+            public int compare(StationRef a, StationRef b) {
+                return Double.compare(a.distanceM, b.distanceM);
+            }
+        });
+        if (out.size() > limit) return new ArrayList<StationRef>(out.subList(0, limit));
+        return out;
+    }
+
+    private static double[] coords(String id) {
+        for (int i = 0; i < IDS.length; i++) if (IDS[i].equals(id)) return COORDS[i];
+        return null;
+    }
+
+    private static double meters(double lat1, double lon1, double lat2, double lon2) {
+        double r = 6371000.0;
+        double p1 = Math.toRadians(lat1), p2 = Math.toRadians(lat2);
+        double dp = Math.toRadians(lat2 - lat1), dl = Math.toRadians(lon2 - lon1);
+        double a = Math.sin(dp / 2) * Math.sin(dp / 2)
+                + Math.cos(p1) * Math.cos(p2) * Math.sin(dl / 2) * Math.sin(dl / 2);
+        return 2 * r * Math.asin(Math.min(1.0, Math.sqrt(a)));
     }
 
     /** Compare names the way a driver reads them, not byte for byte. */

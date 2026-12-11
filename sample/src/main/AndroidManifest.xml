@@ -14,7 +14,9 @@
         </activity>
 
         <!--
-          This block is the whole integration: a service, the action, and the schema version.
+          This block is the whole integration: a service, the action, the schema version, and the
+          messages you answer. capabilities is optional; without it PlugAhead sends only the station
+          message, which is the v1 behaviour.
           android:exported="true" lets any app ask. To accept only PlugAhead, either keep it
           exported and check the caller, or protect it with a permission you control.
         -->
@@ -25,6 +27,7 @@
                 <action android:name="com.plugahead.action.STATUS_PROVIDER" />
             </intent-filter>
             <meta-data android:name="schemaVersion" android:value="1" />
+            <meta-data android:name="capabilities" android:value="station,nearby,connectors" />
         </service>
     </application>
 </manifest>
