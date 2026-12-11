@@ -43,7 +43,7 @@ many times; do not keep state that must survive between calls.
 
 ```json
 { "schemaVersion": 1,
-  "query": { "name": "Highway Courtyard Hub", "stationId": "10033", "addressHint": "NH-48, Ajmer Road" } }
+  "query": { "name": "Example Charging Hub", "stationId": "sample-st-1", "addressHint": "1 Example Road" } }
 ```
 
 | Field | Required | Meaning |
@@ -124,9 +124,9 @@ The answer is the same found shape as the station message, so one parser reads b
 
 ```json
 { "schemaVersion": 1,
-  "station": { "id": "10033",
-               "name": "Highway Courtyard Hub",
-               "address": "NH-48, Ajmer Road",
+  "station": { "id": "sample-st-1",
+               "name": "Example Charging Hub",
+               "address": "1 Example Road",
                "updatedAt": "2026-11-11T09:12:00Z",
                "coverage": "complete" },
   "connectors": [
@@ -162,8 +162,8 @@ The answer is the same found shape as the station message, so one parser reads b
 
 ```json
 { "schemaVersion": 1,
-  "ambiguous": [ { "id": "20001", "name": "Twin Plaza", "address": "Sector 62, Noida" },
-                 { "id": "20002", "name": "Twin Plaza", "address": "Sector 18, Noida" } ] }
+  "ambiguous": [ { "id": "sample-st-3", "name": "Example Plaza", "address": "North Example District" },
+                 { "id": "sample-st-4", "name": "Example Plaza", "address": "South Example District" } ] }
 ```
 
 ### Error

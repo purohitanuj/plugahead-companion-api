@@ -16,7 +16,7 @@ import java.util.List;
 public class ContractTest {
 
     private static Station station() {
-        return new Station("10033", "Highway Courtyard Hub", "NH-48, Ajmer Road", "2026-11-11T09:12:00Z",
+        return new Station("sample-st-1", "Example Charging Hub", "1 Example Road", "2026-11-11T09:12:00Z",
                 Arrays.asList(
                         new Connector("1", Connector.Type.CCS2, 60, Connector.Status.AVAILABLE),
                         new Connector("2", Connector.Type.CCS2, 60, Connector.Status.CHARGING),
@@ -25,22 +25,22 @@ public class ContractTest {
 
     @Test
     public void queryByStationId() throws Exception {
-        Query query = Query.parse("{\"schemaVersion\":1,\"query\":{\"stationId\":\"10033\"}}");
+        Query query = Query.parse("{\"schemaVersion\":1,\"query\":{\"stationId\":\"sample-st-1\"}}");
         assertTrue(query.hasStationId());
-        assertEquals("10033", query.stationId);
+        assertEquals("sample-st-1", query.stationId);
         assertEquals("", query.name);
     }
 
     @Test
     public void queryByName() throws Exception {
-        Query query = Query.parse("{\"schemaVersion\":1,\"query\":{\"name\":\" Highway Courtyard Hub \"}}");
+        Query query = Query.parse("{\"schemaVersion\":1,\"query\":{\"name\":\" Example Charging Hub \"}}");
         assertFalse(query.hasStationId());
-        assertEquals("Highway Courtyard Hub", query.name);
+        assertEquals("Example Charging Hub", query.name);
     }
 
     @Test
     public void queryWithHint() throws Exception {
-        Query query = Query.parse("{\"schemaVersion\":1,\"query\":{\"name\":\"Twin Plaza\",\"addressHint\":\"Noida\"}}");
+        Query query = Query.parse("{\"schemaVersion\":1,\"query\":{\"name\":\"Example Plaza\",\"addressHint\":\"Noida\"}}");
         assertEquals("Noida", query.addressHint);
     }
 
@@ -109,8 +109,8 @@ public class ContractTest {
         JSONObject json = StationReply.found(station()).toJson();
         assertEquals(1, json.getInt("schemaVersion"));
         JSONObject detail = json.getJSONObject("station");
-        assertEquals("10033", detail.getString("id"));
-        assertEquals("Highway Courtyard Hub", detail.getString("name"));
+        assertEquals("sample-st-1", detail.getString("id"));
+        assertEquals("Example Charging Hub", detail.getString("name"));
         assertEquals("complete", detail.getString("coverage"));
         assertEquals("2026-11-11T09:12:00Z", detail.getString("updatedAt"));
         assertEquals(3, json.getJSONArray("connectors").length());
@@ -171,10 +171,10 @@ public class ContractTest {
     @Test
     public void ambiguousShape() throws Exception {
         JSONObject json = StationReply.ambiguous(Arrays.asList(
-                new Station("20001", "Twin Plaza", "Sector 62, Noida", "", new ArrayList<Connector>()),
-                new Station("20002", "Twin Plaza", "Sector 18, Noida", "", new ArrayList<Connector>()))).toJson();
+                new Station("sample-st-3", "Example Plaza", "North Example District", "", new ArrayList<Connector>()),
+                new Station("sample-st-4", "Example Plaza", "South Example District", "", new ArrayList<Connector>()))).toJson();
         assertEquals(2, json.getJSONArray("ambiguous").length());
-        assertEquals("Sector 18, Noida", json.getJSONArray("ambiguous").getJSONObject(1).getString("address"));
+        assertEquals("South Example District", json.getJSONArray("ambiguous").getJSONObject(1).getString("address"));
     }
 
     @Test
@@ -226,13 +226,13 @@ public class ContractTest {
     @Test
     public void nearbyReplyShape() throws Exception {
         JSONObject json = NearbyReply.stations(Arrays.asList(
-                new StationRef("10033", "Highway Courtyard Hub", 12.9, 77.5, 120),
-                new StationRef("10077", "Sample Highway Hub", 12.95, 77.55, 900))).toJson();
+                new StationRef("sample-st-1", "Example Charging Hub", 12.9, 77.5, 120),
+                new StationRef("sample-st-2", "Example Highway Hub", 12.95, 77.55, 900))).toJson();
         assertEquals(1, json.getInt("schemaVersion"));
         assertEquals("complete", json.getString("coverage"));
         assertEquals(2, json.getJSONArray("stations").length());
         JSONObject first = json.getJSONArray("stations").getJSONObject(0);
-        assertEquals("10033", first.getString("id"));
+        assertEquals("sample-st-1", first.getString("id"));
         assertEquals(120.0, first.getDouble("distanceM"), 0.001);
     }
 
@@ -251,7 +251,7 @@ public class ContractTest {
 
     @Test
     public void connectorsMessageShape() throws Exception {
-        Station detail = new Station("10033", "Highway Courtyard Hub", "", "2026-11-11T09:12:00Z",
+        Station detail = new Station("sample-st-1", "Example Charging Hub", "", "2026-11-11T09:12:00Z",
                 Arrays.asList(Connector.identified("c-1", "Charger A · Port 1", Connector.Type.CCS2, 60,
                         Connector.Status.AVAILABLE)));
         JSONObject json = StationReply.found(detail).toJson();

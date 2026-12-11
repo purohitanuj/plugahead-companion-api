@@ -25,7 +25,7 @@ deliberately. This file says how.
    ```
 
 4. Install the sample on a phone with PlugAhead and run the flow in `README.md`. Discovery,
-   a fetch, a refusal (`Twin Plaza`), and an `UNKNOWN` reading.
+   a fetch, a refusal (`Example Plaza`), and an `UNKNOWN` reading.
 5. Commit with a message that says what changed on the wire and why.
 
 ## Adding a connector type or status

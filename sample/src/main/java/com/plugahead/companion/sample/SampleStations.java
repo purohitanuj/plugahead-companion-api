@@ -19,38 +19,38 @@ final class SampleStations {
 
     /** Invented coordinates, close enough together to demonstrate a nearby answer. */
     private static final double[][] COORDS = {
-            {12.9711, 77.5905},   // 10033
-            {12.9750, 77.5940},   // 10077
-            {12.9800, 77.6000},   // 20001
-            {12.9850, 77.6050},   // 20002
-            {12.9600, 77.5800}    // 30001
+            {12.9711, 77.5905},   // sample-st-1
+            {12.9750, 77.5940},   // sample-st-2
+            {12.9800, 77.6000},   // sample-st-3
+            {12.9850, 77.6050},   // sample-st-4
+            {12.9600, 77.5800}    // sample-st-5
     };
-    private static final String[] IDS = {"10033", "10077", "20001", "20002", "30001"};
+    private static final String[] IDS = {"sample-st-1", "sample-st-2", "sample-st-3", "sample-st-4", "sample-st-5"};
 
     static List<Station> all() {
         List<Station> stations = new ArrayList<Station>();
 
         // One free DC, one in use, one AC out of service.
-        stations.add(new Station("10033", "Highway Courtyard Hub", "NH-48, Ajmer Road", "2026-11-11T09:12:00Z",
+        stations.add(new Station("sample-st-1", "Example Charging Hub", "1 Example Road", "2026-11-11T09:12:00Z",
                 Arrays.asList(
                         new Connector("1", Connector.Type.CCS2, 60, Connector.Status.AVAILABLE),
                         new Connector("2", Connector.Type.CCS2, 60, Connector.Status.CHARGING),
                         new Connector("3", Connector.Type.TYPE2, 7, Connector.Status.UNAVAILABLE))));
 
         // GB/T DC free, AC free. The AC is never counted as the DC answer.
-        stations.add(new Station("10077", "Sample Highway Hub", "NH-58, Meerut Road", "2026-11-11T09:10:00Z",
+        stations.add(new Station("sample-st-2", "Example Highway Hub", "2 Example Road", "2026-11-11T09:10:00Z",
                 Arrays.asList(
                         new Connector("1", Connector.Type.GBT, 50, Connector.Status.AVAILABLE),
                         new Connector("2", Connector.Type.WALL, 3.3, Connector.Status.AVAILABLE))));
 
         // A name two stations share: the caller's hint decides, or it is told to choose.
-        stations.add(new Station("20001", "Twin Plaza", "Sector 62, Noida", "2026-11-11T09:05:00Z",
+        stations.add(new Station("sample-st-3", "Example Plaza", "North Example District", "2026-11-11T09:05:00Z",
                 Arrays.asList(new Connector("1", Connector.Type.CCS2, 30, Connector.Status.AVAILABLE))));
-        stations.add(new Station("20002", "Twin Plaza", "Sector 18, Noida", "2026-11-11T09:05:00Z",
+        stations.add(new Station("sample-st-4", "Example Plaza", "South Example District", "2026-11-11T09:05:00Z",
                 Arrays.asList(new Connector("1", Connector.Type.CCS2, 30, Connector.Status.UNAVAILABLE))));
 
         // Your app cannot say right now: it must never be reported as free, or as down.
-        stations.add(new Station("30001", "Unknown State Chowk", "Bypass Road", "2026-11-11T09:00:00Z",
+        stations.add(new Station("sample-st-5", "Example Unknown Chowk", "Example Bypass Road", "2026-11-11T09:00:00Z",
                 Arrays.asList(new Connector("1", Connector.Type.CCS2, 60, Connector.Status.UNKNOWN))));
 
         return stations;
